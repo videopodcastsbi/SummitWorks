@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SummitWorks | Game Studio</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      /* === RESET === */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Poppins", sans-serif;
+      }
+
+      html {
+        scroll-behavior: smooth; /* ✅ Smooth scroll ditambahkan di sini */
+      }
+
+      body {
+        background-color: #0d0d10;
+        color: white;
+        overflow-x: hidden;
+      }
+
+      /* === HEADER === */
+      .main-header {
+        position: fixed;
+        top: 0;
+        width: 100%;
+        background: rgba(0, 0, 0, 0.4);
+        padding: 20px 50px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 100;
+        backdrop-filter: blur(10px);
+      }
+
+      .logo {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: #00b4ff;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      .main-nav a {
+        color: #ccc;
+        text-decoration: none;
+        margin-left: 30px;
+        font-weight: 500;
+        transition: color 0.3s ease;
+      }
+
+      .main-nav a:hover {
+        color: #fff;
+      }
+
+      .btn-main {
+        background: #00b4ff;
+        color: #000;
+        font-weight: 700;
+        padding: 10px 25px;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: background 0.3s ease;
+      }
+
+      .btn-main:hover {
+        background: #0098d6;
+      }
+
+      /* === HERO === */
+      .hero {
+        position: relative;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding-top: 80px;
+        overflow: hidden;
+      }
+
+      .mosaic-bg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 200%;
+        height: 200%;
+        display: grid;
+        grid-template-columns: repeat(12, 1fr);
+        grid-auto-rows: 150px;
+        gap: 5px;
+        opacity: 0.15;
+        animation: moveBackground 80s linear infinite;
+        transform: translate(-25%, -25%);
+        z-index: 0; /* turun agar efek partikel bisa tampil di atas mosaik */
+      }
+
+      @keyframes moveBackground {
+        0% {
+          transform: translate(-25%, -25%);
+        }
+        50% {
+          transform: translate(-20%, -20%);
+        }
+        100% {
+          transform: translate(-25%, -25%);
+        }
+      }
+
+      .mosaic-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: grayscale(100%) brightness(50%);
+        transition: filter 2s ease;
+      }
+
+      .mosaic-item:hover img {
+        filter: grayscale(0%) brightness(100%);
+      }
+
+      /* Canvas particles (di atas mosaic, di bawah konten) */
+      .bg-canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1; /* di atas mosaic (0) tapi di bawah hero-content (10) */
+        pointer-events: none;
+      }
+
+      /* Subtle radial overlay untuk memberi warna latar */
+      .hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse at center, rgba(0,180,255,0.06), transparent 35%),
+                    radial-gradient(ellipse at 20% 80%, rgba(164,79,255,0.03), transparent 20%);
+        z-index: 2; /* sedikit di atas canvas, tetap di bawah konten */
+        pointer-events: none;
+      }
+
+      .hero-content {
+        position: relative;
+        z-index: 10;
+        max-width: 900px;
+        padding: 0 20px;
+      }
+
+      .hero-content h1 {
+        font-size: 4.5rem;
+        font-weight: 800;
+        line-height: 1.1;
+        margin-bottom: 20px;
+      }
+
+      .hero-content .tagline {
+        font-size: 1.5rem;
+        color: #00b4ff;
+        font-weight: 600;
+        margin-bottom: 30px;
+        letter-spacing: 1px;
+      }
+
+      /* === STATS === */
+      .stats-section {
+        background: #111118;
+        padding: 50px 20px;
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 40px;
+        border-top: 1px solid #1a1a1a;
+      }
+
+      .stat {
+        text-align: center;
+        min-width: 150px;
+      }
+
+      .stat h2 {
+        font-size: 3rem;
+        font-weight: 800;
+        color: #00b4ff;
+        line-height: 1;
+      }
+
+      .stat p {
+        font-size: 0.9rem;
+        color: #aaa;
+        margin-top: 5px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+      }
+
+      /* === GAMES === */
+      .games {
+        padding: 80px 50px;
+        background: #0d0d10;
+        text-align: center;
+      }
+
+      .games h3 {
+        font-size: 2.2rem;
+        margin-bottom: 30px;
+        color: #fff;
+      }
+
+      .carousel {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 25px;
+      }
+
+      .game-card {
+        background: #181820;
+        border-radius: 10px;
+        overflow: hidden;
+        width: 220px;
+        transition: transform 0.3s, background 0.3s;
+        border: 1px solid #222;
+        text-decoration: none;
+        color: white;
+      }
+
+      .game-card img {
+        width: 100%;
+        height: 140px;
+        object-fit: cover;
+      }
+
+      .game-card h4 {
+        padding: 15px;
+        font-size: 1rem;
+        font-weight: 600;
+      }
+
+      .game-card:hover {
+        transform: translateY(-5px);
+        background: #00b4ff;
+        color: #000;
+        border-color: #00b4ff;
+      }
+
+      /* === CONTACT === */
+      #contact {
+        background: #111118;
+        text-align: center;
+        padding: 80px 20px;
+      }
+
+      #contact h3 {
+        font-size: 2rem;
+        margin-bottom: 20px;
+        color: #00b4ff;
+      }
+
+      form {
+        max-width: 500px;
+        margin: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      input,
+      textarea {
+        background: #181820;
+        border: 1px solid #333;
+        color: white;
+        padding: 12px;
+        border-radius: 6px;
+        outline: none;
+      }
+
+      button[type="submit"] {
+        background: #00b4ff;
+        color: #000;
+        font-weight: 700;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background 0.3s;
+      }
+
+      button[type="submit"]:hover {
+        background: #0098d6;
+      }
+
+      footer {
+        background: #050509;
+        padding: 20px;
+        color: #666;
+        text-align: center;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- HEADER -->
+    <header class="main-header">
+      <div class="logo">SummitWorks</div>
+      <nav class="main-nav">
+        <a href="#">Home</a>
+        <a href="#games">Games</a>
+        <a href="#contact">Contact</a>
+        <a href="#" class="btn-main" style="margin-left: 40px">Apply Now</a>
+      </nav>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="mosaic-bg">
+        <!-- gambar background -->
+        <div class="mosaic-item"><img src="path/to/noccu.jpg" alt="" /></div>
+        <div class="mosaic-item">
+          <img src="path/to/goldstudio.jpg" alt="" />
+        </div>
+        <div class="mosaic-item">
+          <img src="path/to/petevolve.jpg" alt="" />
+        </div>
+        <div class="mosaic-item"><img src="path/to/stitch.jpg" alt="" /></div>
+        <div class="mosaic-item"><img src="path/to/tbo.jpg" alt="" /></div>
+        <div class="mosaic-item"><img src="path/to/royalty.jpg" alt="" /></div>
+        <div class="mosaic-item"><img src="path/to/pixelon.jpg" alt="" /></div>
+        <div class="mosaic-item">
+          <img src="path/to/digitalhouse.jpg" alt="" />
+        </div>
+        <div class="mosaic-item"><img src="path/to/altara.jpg" alt="" /></div>
+        <div class="mosaic-item">
+          <img src="path/to/brainrotdef.jpg" alt="" />
+        </div>
+        <div class="mosaic-item"><img src="path/to/grand.jpg" alt="" /></div>
+        <div class="mosaic-item"><img src="path/to/blast.jpg" alt="" /></div>
+        <div class="mosaic-item"><img src="path/to/fling.jpg" alt="" /></div>
+        <div class="mosaic-item"><img src="path/to/mysing.jpg" alt="" /></div>
+        <div class="mosaic-item"><img src="path/to/kick.jpg" alt="" /></div>
+        <div class="mosaic-item"><img src="path/to/bubblx.jpg" alt="" /></div>
+        <div class="mosaic-item"><img src="path/to/devhaven.jpg" alt="" /></div>
+        <div class="mosaic-item"><img src="path/to/turtles.jpg" alt="" /></div>
+        <div class="mosaic-item"><img src="path/to/plane.jpg" alt="" /></div>
+        <div class="mosaic-item"><img src="path/to/fisch.jpg" alt="" /></div>
+        <div class="mosaic-item"><img src="path/to/trade.jpg" alt="" /></div>
+        <div class="mosaic-item"><img src="path/to/mix.jpg" alt="" /></div>
+        <div class="mosaic-item"><img src="path/to/egg.jpg" alt="" /></div>
+      </div>
+
+      <!-- Canvas untuk efek partikel -->
+      <canvas class="bg-canvas" id="bg-canvas" aria-hidden="true"></canvas>
+
+      <div class="hero-content">
+        <p class="tagline">SMALL HOPS TODAY, BIG LEAPS TOMORROW.</p>
+        <h1>
+          The Future of <span style="color: #00b4ff">Roblox Development</span>.
+        </h1>
+        <a href="#games" class="btn-main">Check Our Games</a>
+      </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="stats-section">
+      <div class="stat">
+        <h2 data-target="890000" data-suffix="">0</h2>
+        <p>CCU</p>
+      </div>
+      <div class="stat">
+        <h2 data-target="5000000000" data-suffix="+">0</h2>
+        <p>TOTAL PLAY SESSIONS</p>
+      </div>
+      <div class="stat">
+        <h2 data-target="23" data-suffix="">0</h2>
+        <p>TOTAL GAMES</p>
+      </div>
+      <div class="stat">
+        <h2 data-target="456000000" data-suffix="+">0</h2>
+        <p>FAVORITES ACROSS GAMES</p>
+      </div>
+    </section>
+
+    <!-- GAMES -->
+    <section class="games" id="games">
+      <h3>Our Games</h3>
+      <div class="carousel">
+        <a
+          href="https://www.roblox.com/communities/35632587/No-CCU-Games#!/about"
+          class="game-card"
+          ><img src="images/noccu.png" />
+          <h4>No CCU Games</h4></a
+        >
+        <a
+          href="https://www.roblox.com/communities/35706808/Gold-Studio#!/about"
+          class="game-card"
+          ><img src="images/goldstudio.png" />
+          <h4>Gold Studio</h4></a
+        >
+        <a
+          href="https://www.roblox.com/communities/13708644/Pet-Evolve#!/about"
+          class="game-card"
+          ><img src="images/petevolve.png" />
+          <h4>Pet Evolve</h4></a
+        >
+        <a
+          href="https://www.roblox.com/communities/35564754/Stitch-Studios#!/about"
+          class="game-card"
+          ><img src="images/stitchstudios.png" />
+          <h4>Stitch Studios</h4></a
+        >
+        <a
+          href="https://www.roblox.com/communities/34419064/TBO-Games#!/about"
+          class="game-card"
+          ><img src="images/tbo.png" />
+          <h4>TBO Games</h4></a
+        >
+        <a
+          href="https://www.roblox.com/communities/17011567/Royalty-s-World#!/about"
+          class="game-card"
+          ><img src="images/Royaltys.png" />
+          <h4>Royalty’s World</h4></a
+        >
+        <a
+          href="https://www.roblox.com/communities/32009515/Pixelon-Studios#!/about"
+          class="game-card"
+          ><img src="images/pixelon.png" />
+          <h4>Pixelon Studios</h4></a
+        >
+        <a
+          href="https://www.roblox.com/communities/10316285/Digital-House#!/about"
+          class="game-card"
+          ><img src="images/Digitalfactory.png" />
+          <h4>Digital House</h4></a
+        >
+        <a
+          href="https://www.roblox.com/communities/33317987/Altara-Project#!/about"
+          class="game-card"
+          ><img src="images/altara.png" />
+          <h4>Altara Project</h4></a
+        >
+        <a
+          href="https://www.roblox.com/communities/207673591/Brainrot-Survivors#!/about"
+          class="game-card"
+          ><img src="images/brainrotdefender.png" />
+          <h4>Brainrot Defenders</h4></a
+        >
+        <a
+          href="https://www.roblox.com/communities/33309395/Grand-Project#!/about"
+          class="game-card"
+          ><img src="images/G.png" />
+          <h4>Grand Project</h4></a
+        >
+        <a
+          href="https://www.roblox.com/communities/33265646/Blast-and-Survive#!/about"
+          class="game-card"
+          ><img src="images/blast.png" />
+          <h4>Blast and Survive</h4></a
+        >
+        <a
+          href="https://www.roblox.com/communities/328414931/Fling-Yourself#!/about"
+          class="game-card"
+          ><img src="images/fling.png" />
+          <h4>Fling Yourself</h4></a
+        >
+        <a
+          href="https://www.roblox.com/communities/976585472/My-Singing-Brainrot#!/about"
+          class="game-card"
+          ><img src="images/singing.png" />
+          <h4>My Singing Brainrot</h4></a
+        >
+        <a
+          href="https://www.roblox.com/communities/671639594/I-make-brainrot-games#!/about"
+          class="game-card"
+          ><img src="images/brainrot.png" />
+          <h4>Kick a Brainrot</h4></a
+        >
+        <a
+          href="https://www.roblox.com/communities/12943833/Bubblx-Studios#!/about"
+          class="game-card"
+          ><img src="images/bs.png" />
+          <h4>Bubblx Studios</h4></a
+        >
+        <a
+          href="https://www.roblox.com/communities/3918031/Dev-Haven-Studios#!/about"
+          class="game-card"
+          ><img src="images/devhaven.png" />
+          <h4>Dev Haven Studios</h4></a
+        >
+        <a
+          href="https://www.roblox.com/communities/5126408/TurtlesUnknown-Studios#!/about"
+          class="game-card"
+          ><img src="images/turtle.png" />
+          <h4>TurtlesUnknown Studios</h4></a
+        >
+        <a
+          href="https://www.roblox.com/communities/545157027/Build-A-Plane#!/about"
+          class="game-card"
+          ><img src="images/build a plane.png" />
+          <h4>Build a Plane</h4></a
+        >
+        <a
+          href="https://www.roblox.com/communities/7381705/Fisching#!/about"
+          class="game-card"
+          ><img src="images/fisch.png" />
+          <h4>Fisch (previously)</h4></a
+        >
+        <a
+          href="https://www.roblox.com/communities/154561001/Trade-a-Brainrot#!/about"
+          class="game-card"
+          ><img src="images/trade.png" />
+          <h4>Trade a Brainrot</h4></a
+        >
+        <a
+          href="https://www.roblox.com/communities/107781704/Mix-A-Brainrot#!/about"
+          class="game-card"
+          ><img src="images/blend.png" />
+          <h4>Mix a Brainrot</h4></a
+        >
+        <a
+          href="https://www.roblox.com/communities/1001133322/My-Brainrot-Egg-Farm#!/about"
+          class="game-card"
+          ><img src="images/egg.png" />
+          <h4>My Brainrot Egg Farm</h4></a
+        >
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section id="contact">
+      <h3>Contact Us</h3>
+      <form>
+        <input type="text" placeholder="Your Name" required />
+        <input type="email" placeholder="Your Email" required />
+        <textarea placeholder="Your Message" rows="5"></textarea>
+        <button type="submit">Send Message</button>
+      </form>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+      <p>&copy; 2025 SummitWorks. All rights reserved.</p>
+    </footer>
+    
+    <script>
+      // Particle background script
+      (function () {
+        const canvas = document.getElementById('bg-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+
+        let particles = [];
+        const PARTICLE_COUNT = 60; // jumlah partikel
+
+        function resize() {
+          const dpr = window.devicePixelRatio || 1;
+          canvas.width = Math.floor(canvas.clientWidth * dpr);
+          canvas.height = Math.floor(canvas.clientHeight * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function rand(min, max) {
+          return Math.random() * (max - min) + min;
+        }
+
+        function createParticle(i) {
+          const w = canvas.clientWidth;
+          const h = canvas.clientHeight;
+          return {
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: rand(1.5, 7),
+            vx: rand(-0.15, 0.15),
+            vy: rand(-0.2, -0.6), // bergerak ke atas
+            alpha: rand(0.03, 0.18),
+            hue: rand(180, 290) // warna di rentang cyan - purple
+          };
+        }
+
+        function init() {
+          particles = [];
+          for (let i = 0; i < PARTICLE_COUNT; i++) particles.push(createParticle(i));
+          resize();
+        }
+
+        function draw() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+          for (let p of particles) {
+            ctx.beginPath();
+            ctx.fillStyle = `hsla(${p.hue}, 90%, 60%, ${p.alpha})`;
+            ctx.shadowColor = `hsla(${p.hue}, 90%, 60%, ${Math.max(p.alpha,0.06)})`;
+            ctx.shadowBlur = p.r * 4;
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        function update() {
+          const w = canvas.clientWidth;
+          const h = canvas.clientHeight;
+          for (let p of particles) {
+            p.x += p.vx;
+            p.y += p.vy;
+
+            // sedikit variasi pada alpha
+            p.alpha += (Math.sin(Date.now() * 0.001 + p.x) * 0.0005);
+            p.alpha = Math.max(0.02, Math.min(0.24, p.alpha));
+
+            // respawn saat keluar dari viewport
+            if (p.y < -50 || p.x < -50 || p.x > w + 50) {
+              Object.assign(p, createParticle());
+              p.y = h + rand(0, 80);
+            }
+          }
+        }
+
+        let rafId;
+        function loop() {
+          update();
+          draw();
+          rafId = requestAnimationFrame(loop);
+        }
+
+        window.addEventListener('resize', () => {
+          resize();
+        });
+
+        // init when DOM ready and hero is present
+        function startWhenReady() {
+          init();
+          loop();
+        }
+
+        // start after small delay to ensure layout stabilized
+        setTimeout(startWhenReady, 80);
+      })();
+    </script>
+
+    <script>
+      // Animated counters for stats-section
+      (function () {
+        const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+        function formatCompact(n) {
+          // compact formatting: k, M, B (no decimals when integer multiples)
+          if (n >= 1e9) return Math.round(n / 1e9) + 'B';
+          if (n >= 1e6) return Math.round(n / 1e6) + 'M';
+          if (n >= 1e3) return Math.round(n / 1e3) + 'k';
+          return String(n);
+        }
+
+        function animateValue(el, to, duration = 1500, suffix = '') {
+          const start = performance.now();
+          const from = 0;
+
+          function frame(now) {
+            const t = Math.min(1, (now - start) / duration);
+            const v = Math.floor(from + (to - from) * easeOutCubic(t));
+            // if target large, show compact format, otherwise raw
+            el.textContent = (to >= 1000 ? formatCompact(v) : String(v)) + suffix;
+            if (t < 1) requestAnimationFrame(frame);
+            else {
+              // ensure final value exact (formatted)
+              el.textContent = (to >= 1000 ? formatCompact(to) : String(to)) + suffix;
+            }
+          }
+
+          requestAnimationFrame(frame);
+        }
+
+        function startCounters() {
+          const stats = document.querySelectorAll('.stats-section .stat h2[data-target]');
+          stats.forEach((el) => {
+            const to = parseInt(el.getAttribute('data-target') || '0', 10);
+            const suffix = el.getAttribute('data-suffix') || '';
+            // small per-item delay for nicer effect
+            const delay = Math.random() * 300;
+            setTimeout(() => animateValue(el, to, 1400 + Math.random() * 800, suffix), delay);
+          });
+        }
+
+        // Use IntersectionObserver to trigger when stats-section becomes visible
+        const statsSection = document.querySelector('.stats-section');
+        if (statsSection) {
+          const io = new IntersectionObserver((entries, obs) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                startCounters();
+                obs.disconnect();
+              }
+            });
+          }, { threshold: 0.3 });
+
+          io.observe(statsSection);
+        } else {
+          // fallback: start immediately
+          window.addEventListener('load', startCounters);
+        }
+      })();
+    </script>
+  </body>
+</html>
